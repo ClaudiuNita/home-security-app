@@ -3,6 +3,7 @@ import { FileData } from '../../models/FileData';
 import { FileManagerService } from '../../services/file-manager.service';
 import { CommonModule } from '@angular/common';
 import { lastValueFrom } from 'rxjs';
+import { Page } from '../../models/Page';
 
 @Component({
   selector: 'app-file-manager',
@@ -15,35 +16,27 @@ export class FileManagerComponent {
   
   files: FileData[] = [];
   filteredFiles: FileData[] = [];
-  allCameraNr = new Set();
-  totalSize: string | undefined;
+  paginatedFiles: Page<FileData> = {} as Page<FileData>;
+    
   selectedDate = '';
+  todayDate = new Date().toISOString().split('T')[0];
+  pageSize = 10;
+  
   showModal = false;
   videoUrl = '';
-  todayDate = new Date().toISOString().split('T')[0]; 
+  
+  allCameraNr = new Set();
   selectedValues: number[] = [];
   sortColumn = '';
   sortDirection: 'asc' | 'desc' = 'asc';
+  
+  totalSize: string | undefined;
 
   constructor(private fileManager: FileManagerService) {}
 
-  async ngOnInit() {
-    if (this.selectedDate == '') {
-      await lastValueFrom(this.fileManager.getFiles()).then(
-        files => this.files = files,
-        error => {
-          if (error.name === 'HttpErrorResponse') 
-            window.location.href = this.fileManager.getLoginUrl()
-        }
-      );
-    } else {
-      this.getFilesByDate(this.selectedDate);
-    }
-
-    this.filteredFiles = this.files;
-    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
-      .format(this.files.reduce((sum, file) => sum + file.size, 0));
-    this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
+  ngOnInit() {
+    // this.getFilesByDate();
+    this.getFilesPaginated();
   }
 
   ngAfterViewInit() {
@@ -55,6 +48,33 @@ export class FileManagerComponent {
       childList: true,
       subtree: true
     });
+  }
+
+  async getFilesPaginated(page: number = 0, size: number = 10, selectedDate: string = '') {
+    this.pageSize = size;
+
+    await lastValueFrom(this.fileManager.getFilesPaginated(page, size, this.selectedDate)).then(
+      paginatedFiles => {
+        this.files = paginatedFiles.content
+        this.paginatedFiles = paginatedFiles;
+      }
+    );
+    
+    this.filteredFiles = this.files;
+    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
+      .format(this.files.reduce((sum, file) => sum + file.size, 0));
+    this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
+  }
+
+  async getFilesByDate(selectedDate?: string) {
+    await lastValueFrom(this.fileManager.getFilesByDate(selectedDate)).then(
+      files => this.files = files
+    );
+
+    this.filteredFiles = this.files;
+    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
+      .format(this.files.reduce((sum, file) => sum + file.size, 0));
+    this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
   }
 
   highlightToday() {
@@ -109,17 +129,6 @@ export class FileManagerComponent {
       .format(this.filteredFiles.reduce((sum, file) => sum + file.size, 0));
   }
 
-  async getFilesByDate(selectedDate: string) {
-    await lastValueFrom(this.fileManager.getFilesByDate(selectedDate)).then(
-      files => this.files = files      
-    );
-
-    this.filteredFiles = this.files;
-    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
-      .format(this.files.reduce((sum, file) => sum + file.size, 0));
-    this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
-  }
-
   downloadFile(file: FileData) {
     this.fileManager.downloadFile(file);
   }
@@ -137,5 +146,43 @@ export class FileManagerComponent {
 
   getVideoThumbnailUrl(fileName: string) {
     return this.fileManager.getVideoUrl(fileName);
+  }
+
+
+  previousPage() {
+    const pageNumber = this.paginatedFiles.number;
+    const size = this.paginatedFiles.size ?? this.pageSize;
+    if (pageNumber > 0) {
+      this.getFilesPaginated(pageNumber - 1, size, this.selectedDate);
+    }
+  }
+
+  nextPage() {
+    const pageNumber = this.paginatedFiles.number;
+    const size = this.paginatedFiles.size ?? this.pageSize;
+    if (pageNumber < this.paginatedFiles.totalPages - 1) {
+      this.getFilesPaginated(pageNumber + 1, size, this.selectedDate);
+    }
+  }
+
+  goToPage(pageNumber: number) {
+    const size = this.paginatedFiles.size ?? this.pageSize;
+    this.getFilesPaginated(pageNumber, size, this.selectedDate);
+  }
+
+  onPageSizeChange(event: Event) {
+    const selectedSize = Number((event.target as HTMLSelectElement).value) || this.pageSize;
+    this.pageSize = selectedSize;
+    this.getFilesPaginated(0, this.pageSize, this.selectedDate);
+  }
+
+  get visiblePages(): number[] {
+    const currentPageNumber = this.paginatedFiles.number || 0;
+    const totalPages = this.paginatedFiles.totalPages || 1;
+    const maxVisiblePages = 5;
+    let start = Math.max(0, currentPageNumber - Math.floor(maxVisiblePages / 2));
+    let end = Math.min(totalPages, start + maxVisiblePages);
+    start = Math.max(0, end - maxVisiblePages);
+    return Array.from({ length: end - start }, (_, i) => start + i);
   }
 }

@@ -2,12 +2,14 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { FileData } from '../models/FileData';
+import { Page } from '../models/Page';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FileManagerService {
 
+  // private baseUrl = 'http://192.168.1.80:8080';
   private baseUrl = 'http://localhost:8080';
   private fileUrl = `${this.baseUrl}/api/files`;
 
@@ -17,8 +19,20 @@ export class FileManagerService {
     return this.http.get<FileData[]>(this.fileUrl, { withCredentials: true });
   }
 
-  getFilesByDate(selectedDate: string): Observable<FileData[]> {
-    return this.http.get<FileData[]>(this.fileUrl, { params: new HttpParams().set("selectedDate", selectedDate), withCredentials: true });
+  getFilesPaginated(page: number = 0, size: number = 10, selectedDate?: string): Observable<Page<FileData>> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    if (selectedDate) {
+      params = params.set('selectedDate', selectedDate);
+    }
+
+    return this.http.get<Page<FileData>>(`${this.fileUrl}/paginated`, { params, withCredentials: true });
+  }
+
+  getFilesByDate(selectedDate?: string): Observable<FileData[]> {
+    return this.http.get<FileData[]>(this.fileUrl, selectedDate ? { params: new HttpParams().set("selectedDate", selectedDate), withCredentials: true } : { withCredentials: true });
   }
   
   deleteFile(file: FileData): Observable<FileData> {

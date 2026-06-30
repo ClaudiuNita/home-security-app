@@ -1,6 +1,6 @@
 
-<p class="text-xl text-gray-500 dark:text-gray-200">Nr. of files: <b><span class="text-xl text-gray-500 dark:text-gray-200">{{ filteredFiles.length }}</span></b>
-<p class="text-xl text-gray-500 dark:text-gray-200">Total size: <b><span class="text-xl text-gray-500 dark:text-gray-200">{{ totalSize }} MB</span></b>
+<p class="text-xl text-gray-500 dark:text-gray-200">Nr. of files: <b><span class="text-xl text-gray-500 dark:text-gray-200">{{ filteredFiles.length }}</span></b></p>
+<p class="text-xl text-gray-500 dark:text-gray-200">Total size: <b><span class="text-xl text-gray-500 dark:text-gray-200">{{ totalSize }} MB</span></b></p>
 
 <div class="flex">
     <div class="mx-8">
@@ -12,7 +12,7 @@
             </div>
             <input id="datepicker-autohide" datepicker datepicker-autohide datepicker-buttons datepicker-autoselect-today [attr.datepicker-max-date]="todayDate" datepicker-format="yyyy-mm-dd" #selectedDate type="text" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full ps-10 p-2.5  dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Select date">
         </div>
-        <button type="button" (click)="getFilesByDate(selectedDate.value)" class="cursor-pointer text-white inline-flex bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Go</button>
+        <button type="button" (click)="getFilesPaginated(0, 10, selectedDate.value)" class="cursor-pointer text-white inline-flex bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-4 py-2 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">Go</button>
     </div>
 
     <div class="mx-5">
@@ -166,3 +166,23 @@
     ></video>
   </div>
 </div>
+
+<nav aria-label="Page navigation example" class="sticky bottom-0 left-0 right-0 z-50 mx-auto w-full bg-white/95 py-3 backdrop-blur border-gray-200">
+  <div class="mx-auto flex w-full max-w-5xl flex-col items-center justify-center gap-3 sm:flex-row sm:justify-center">
+    <div class="inline-flex items-center overflow-hidden rounded-lg bg-blue-700 text-white shadow-sm">
+      <button (click)="previousPage()" class="inline-flex items-center justify-center rounded-l-lg border-r border-blue-600 px-3 py-2 text-sm font-medium hover:bg-blue-800">Previous</button>
+      <button *ngFor="let page of visiblePages" (click)="goToPage(page)" class="inline-flex items-center justify-center border-r border-blue-600 px-3 py-2 text-sm font-medium hover:bg-blue-800" [class.bg-blue-900]="page === paginatedFiles.number" [class.font-semibold]="page === paginatedFiles.number" [class.text-white]="page === paginatedFiles.number" [class.font-medium]="page !== paginatedFiles.number">{{page + 1}}</button>
+      <button (click)="nextPage()" class="inline-flex items-center justify-center rounded-r-lg px-3 py-2 text-sm font-medium hover:bg-blue-800">Next</button>
+    </div>
+    <div class="w-40">
+      <label for="pageSize" class="sr-only">Items per page</label>
+      <select id="pageSize" class="block w-full rounded-lg border border-blue-600 bg-blue-700 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+        <option selected>10 per page</option>
+        <option value="25">25 per page</option>
+        <option value="50">50 per page</option>
+        <option value="100">100 per page</option>
+      </select>
+    </div>
+  </div>
+</nav>
+

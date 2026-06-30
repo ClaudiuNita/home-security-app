@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -41,8 +44,8 @@ public class FileService {
     public Optional<List<FileData>> getFiles(String selectedDate) {
         
         if (selectedDate == null) {
-            String currenDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
-            setDirectory(currenDate);
+            String currentDate = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
+            setDirectory(currentDate);
         } else {
             setDirectory(selectedDate);
         }
@@ -51,32 +54,50 @@ public class FileService {
         if (!folder.exists() || !folder.isDirectory()) {
             if (selectedDate == null) 
                 folder.mkdir();
-            else return Optional.empty();
+            else 
+                return Optional.empty();
         }
 
         List<FileData> fileData = Arrays.stream(folder.listFiles())
             .filter(File::isFile)
             .map(file -> 
-                    new FileData()
-                        .setName(file.getName())
-                        .setCameraNr(Integer.parseInt(file.getName().split("_")[1]))
-                        .setType(file.getName().split("\\.")[1])
-                        .setSize(Double.parseDouble(nf.format((double) file.length() / 1024 / 1024)))
-                        .setPath(file.getPath())
-                        .setCreated(df.format(new Date(file.lastModified())))
+                new FileData()
+                    .setName(file.getName())
+                    .setCameraNr(Integer.parseInt(file.getName().split("_")[1]))
+                    .setType(file.getName().split("\\.")[1])
+                    .setSize(Double.parseDouble(nf.format((double) file.length() / 1024 / 1024)))
+                    .setPath(file.getPath())
+                    .setCreated(df.format(new Date(file.lastModified())))
             )
             .collect(Collectors.toList());
 
-        return Optional.of(fileData); 
+        return Optional.of(fileData);
+    }
+            
+    public Optional<Page<FileData>> getFilesPaginated(String selectedDate, Pageable pageable) {
+        
+        Optional<List<FileData>> allFiles = getFiles(selectedDate);
+        if (allFiles.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<FileData> files = allFiles.get();
+        int start = (int) pageable.getOffset();
+        int end = Math.min((start + pageable.getPageSize()), files.size());
+        List<FileData> pageContent = files.subList(start, end);
+
+        return Optional.of(new PageImpl<>(pageContent, pageable, files.size()));
     }
 
     @Scheduled(fixedRate = 600000)
     public void updateDatabase() throws IOException {
 
-        List<FileData> files = getFiles(null).orElseThrow(() -> new IOException("No file directory found"));
+        List<FileData> files = getFiles(null).orElseThrow(() -> 
+            new IOException("No file directory found"));
         files = files.stream()
             .filter(file -> !fileDataRepository.existsByName(file.getName()))
             .collect(Collectors.toList());
+        
         fileDataRepository.saveAll(files);
 
         System.out.println("Database updated with FileData = " + files);

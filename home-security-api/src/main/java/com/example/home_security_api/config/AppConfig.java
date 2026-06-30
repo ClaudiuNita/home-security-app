@@ -14,6 +14,7 @@ public class AppConfig {
     public static class Environment {
         private String separator;
         private String basePath;
+
         public String getSeparator() {
             return separator;
         }
