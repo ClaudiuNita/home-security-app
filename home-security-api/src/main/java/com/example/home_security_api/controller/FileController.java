@@ -48,6 +48,8 @@ public class FileController {
             .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+    // To be removed
+    // Unused function, but kept for potential future use
     @GetMapping
     public ResponseEntity<List<FileData>> getFiles(@RequestParam(required = false) String selectedDate) {
 

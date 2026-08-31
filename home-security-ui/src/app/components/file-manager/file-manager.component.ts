@@ -51,6 +51,7 @@ export class FileManagerComponent {
   }
 
   async getFilesPaginated(page: number = 0, size: number = 10, selectedDate: string = '') {
+    this.selectedDate = selectedDate;
     this.pageSize = size;
 
     await lastValueFrom(this.fileManager.getFilesPaginated(page, size, this.selectedDate)).then(
@@ -66,6 +67,8 @@ export class FileManagerComponent {
     this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
   }
 
+  // To be removed
+  // Unused function, but kept for potential future use
   async getFilesByDate(selectedDate?: string) {
     await lastValueFrom(this.fileManager.getFilesByDate(selectedDate)).then(
       files => this.files = files
@@ -171,16 +174,17 @@ export class FileManagerComponent {
   }
 
   onPageSizeChange(event: Event) {
+    const pageNumber = this.paginatedFiles.number;
     const selectedSize = Number((event.target as HTMLSelectElement).value) || this.pageSize;
     this.pageSize = selectedSize;
-    this.getFilesPaginated(0, this.pageSize, this.selectedDate);
+    this.getFilesPaginated(pageNumber, this.pageSize, this.selectedDate);
   }
 
   get visiblePages(): number[] {
-    const currentPageNumber = this.paginatedFiles.number || 0;
+    const pageNumber = this.paginatedFiles.number || 0;
     const totalPages = this.paginatedFiles.totalPages || 1;
     const maxVisiblePages = 5;
-    let start = Math.max(0, currentPageNumber - Math.floor(maxVisiblePages / 2));
+    let start = Math.max(0, pageNumber - Math.floor(maxVisiblePages / 2));
     let end = Math.min(totalPages, start + maxVisiblePages);
     start = Math.max(0, end - maxVisiblePages);
     return Array.from({ length: end - start }, (_, i) => start + i);

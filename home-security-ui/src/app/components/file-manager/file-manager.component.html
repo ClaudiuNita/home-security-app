@@ -176,7 +176,7 @@
     </div>
     <div class="w-40">
       <label for="pageSize" class="sr-only">Items per page</label>
-      <select id="pageSize" class="block w-full rounded-lg border border-blue-600 bg-blue-700 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+      <select id="pageSize" (change)="onPageSizeChange($event)" class="block w-full rounded-lg border border-blue-600 bg-blue-700 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
         <option selected>10 per page</option>
         <option value="25">25 per page</option>
         <option value="50">50 per page</option>

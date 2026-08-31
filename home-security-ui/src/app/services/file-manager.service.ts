@@ -9,7 +9,6 @@ import { Page } from '../models/Page';
 })
 export class FileManagerService {
 
-  // private baseUrl = 'http://192.168.1.80:8080';
   private baseUrl = 'http://localhost:8080';
   private fileUrl = `${this.baseUrl}/api/files`;
 
@@ -31,6 +30,8 @@ export class FileManagerService {
     return this.http.get<Page<FileData>>(`${this.fileUrl}/paginated`, { params, withCredentials: true });
   }
 
+  // To be removed
+  // Unused function, but kept for potential future use
   getFilesByDate(selectedDate?: string): Observable<FileData[]> {
     return this.http.get<FileData[]>(this.fileUrl, selectedDate ? { params: new HttpParams().set("selectedDate", selectedDate), withCredentials: true } : { withCredentials: true });
   }
