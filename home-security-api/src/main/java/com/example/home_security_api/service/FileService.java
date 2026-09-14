@@ -23,6 +23,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import com.example.home_security_api.config.AppConfig;
+import com.example.home_security_api.dto.FileDataPageResponse;
 import com.example.home_security_api.model.FileData;
 import com.example.home_security_api.repository.FileDataRepository;
 
@@ -85,8 +86,10 @@ public class FileService {
         int start = (int) pageable.getOffset();
         int end = Math.min((start + pageable.getPageSize()), files.size());
         List<FileData> pageContent = files.subList(start, end);
+        Page<FileData> page = new PageImpl<>(pageContent, pageable, files.size());
+        double totalFileSize = files.stream().mapToDouble(FileData::getSize).sum();
 
-        return Optional.of(new PageImpl<>(pageContent, pageable, files.size()));
+        return Optional.of(new FileDataPageResponse(page, totalFileSize));
     }
 
     @Scheduled(fixedRate = 600000)

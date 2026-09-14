@@ -25,4 +25,5 @@ export interface Page<T> {
   first: boolean;
   numberOfElements: number;
   empty: boolean;
+  totalFileSize: number;
 }

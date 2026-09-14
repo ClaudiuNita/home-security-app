@@ -30,12 +30,6 @@ export class FileManagerService {
     return this.http.get<Page<FileData>>(`${this.fileUrl}/paginated`, { params, withCredentials: true });
   }
 
-  // To be removed
-  // Unused function, but kept for potential future use
-  getFilesByDate(selectedDate?: string): Observable<FileData[]> {
-    return this.http.get<FileData[]>(this.fileUrl, selectedDate ? { params: new HttpParams().set("selectedDate", selectedDate), withCredentials: true } : { withCredentials: true });
-  }
-  
   deleteFile(file: FileData): Observable<FileData> {
     return this.http.delete<FileData>(this.fileUrl, { body: file, withCredentials: true });
   }

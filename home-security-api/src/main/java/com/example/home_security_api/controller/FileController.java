@@ -3,7 +3,6 @@ package com.example.home_security_api.controller;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -44,16 +43,6 @@ public class FileController {
 
         Pageable pageable = PageRequest.of(page, size);
         return fileService.getFilesPaginated(selectedDate, pageable)
-            .map(ResponseEntity::ok)
-            .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
-    }
-
-    // To be removed
-    // Unused function, but kept for potential future use
-    @GetMapping
-    public ResponseEntity<List<FileData>> getFiles(@RequestParam(required = false) String selectedDate) {
-
-        return fileService.getFiles(selectedDate)
             .map(ResponseEntity::ok)
             .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }

@@ -30,7 +30,8 @@ export class FileManagerComponent {
   sortColumn = '';
   sortDirection: 'asc' | 'desc' = 'asc';
   
-  totalSize: string | undefined;
+  totalPageSize: string | undefined;
+  totalDaySize: string | undefined;
 
   constructor(private fileManager: FileManagerService) {}
 
@@ -62,21 +63,10 @@ export class FileManagerComponent {
     );
     
     this.filteredFiles = this.files;
-    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
+    this.totalPageSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
       .format(this.files.reduce((sum, file) => sum + file.size, 0));
-    this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
-  }
-
-  // To be removed
-  // Unused function, but kept for potential future use
-  async getFilesByDate(selectedDate?: string) {
-    await lastValueFrom(this.fileManager.getFilesByDate(selectedDate)).then(
-      files => this.files = files
-    );
-
-    this.filteredFiles = this.files;
-    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
-      .format(this.files.reduce((sum, file) => sum + file.size, 0));
+    this.totalDaySize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
+      .format(this.paginatedFiles.totalFileSize);
     this.allCameraNr = new Set(this.files.map(file => file.cameraNr));
   }
 
@@ -128,7 +118,7 @@ export class FileManagerComponent {
     if (this.selectedValues.length > 0)
       this.filteredFiles = this.files.filter(file => this.selectedValues.find(v => v == file.cameraNr))
 
-    this.totalSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
+    this.totalPageSize = Intl.NumberFormat('en-us', {minimumFractionDigits: 2})
       .format(this.filteredFiles.reduce((sum, file) => sum + file.size, 0));
   }
 
