@@ -36,19 +36,49 @@ export class FileManagerComponent {
   constructor(private fileManager: FileManagerService) {}
 
   ngOnInit() {
-    // this.getFilesByDate();
     this.getFilesPaginated();
   }
 
   ngAfterViewInit() {
     const observer = new MutationObserver(() => {
       this.highlightToday();
+      this.addDatepickerSearchDateButton();
     });
 
     observer.observe(document.body, {
       childList: true,
       subtree: true
     });
+  }
+
+  private addDatepickerSearchDateButton() {
+    const datepickerFooter = document.querySelector(
+      '.datepicker-picker .datepicker-footer'
+    );
+
+    if (!datepickerFooter || datepickerFooter.querySelector('#search-button')) {
+      return;
+    }
+
+    const searchButtonContainer = document.createElement('div');
+    searchButtonContainer.className = 'w-full flex justify-center mt-2';
+
+    const searchButton = document.createElement('button');
+    searchButton.id = 'search-button';
+    searchButton.type = 'button';
+    searchButton.textContent = 'Go';
+    searchButton.className = 'cursor-pointer text-white inline-flex bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg px-6 py-3 text-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800';
+
+    searchButton.addEventListener('click', () => {
+      const input = document.querySelector(
+        '#datepicker-autohide'
+      ) as HTMLInputElement;
+
+      this.getFilesPaginated(0, this.pageSize, input.value);
+    });
+
+    searchButtonContainer.appendChild(searchButton);
+    datepickerFooter.appendChild(searchButtonContainer);
   }
 
   async getFilesPaginated(page: number = 0, size: number = 10, selectedDate: string = '') {
