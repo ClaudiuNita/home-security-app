@@ -32,7 +32,7 @@ public class FileService {
 
     private String directory;
     private NumberFormat nf = new DecimalFormat("#.00");
-    private DateFormat df = new SimpleDateFormat("yyyy-MM-dd hh:MM:ss a");
+    private DateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
     
     private FileDataRepository fileDataRepository;
     private final AppConfig appConfig;
