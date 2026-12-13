@@ -42,6 +42,10 @@ export class FileManagerService {
     return `${this.baseUrl}/login`;
   }
 
+  checkAuthenticationStatus(): Observable<void> {
+    return this.http.get<void>(`${this.baseUrl}/api/auth/status`, { withCredentials: true});
+  }
+
   getLogoutUrl() {
     return `${this.baseUrl}/logout`;
   }

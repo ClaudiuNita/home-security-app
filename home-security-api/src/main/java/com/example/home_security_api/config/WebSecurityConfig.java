@@ -13,6 +13,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
@@ -32,11 +35,17 @@ public class WebSecurityConfig {
 			.cors(Customizer.withDefaults())
 			.csrf(cors -> cors.disable())
 			.authorizeHttpRequests((requests) -> requests
-				.requestMatchers("/").permitAll()
+				.requestMatchers("/", "/login", "/api/auth/status").permitAll()
 				.anyRequest().authenticated()
 			)
             .formLogin(form -> form
 				.defaultSuccessUrl(appConfig.getAddressAndPort() + "/files", true)
+			)
+			.exceptionHandling(exception -> exception
+            	.defaultAuthenticationEntryPointFor(
+            		new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+            		new AntPathRequestMatcher("/api/**")
+            	)
 			)
 			.logout(Customizer.withDefaults());
 
