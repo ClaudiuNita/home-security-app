@@ -3,13 +3,14 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { FileData } from '../models/FileData';
 import { Page } from '../models/Page';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FileManagerService {
-
-  private baseUrl = 'http://localhost:8080';
+  
+  private baseUrl = environment.apiBaseUrl;
   private fileUrl = `${this.baseUrl}/api/files`;
 
   constructor(private http: HttpClient) { }

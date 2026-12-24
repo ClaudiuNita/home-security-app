@@ -17,12 +17,6 @@ export class AppComponent {
 
   ngOnInit() {
     this.logoutUrl = this.fileManager.getLogoutUrl();
-    this.fileManager.checkAuthenticationStatus().subscribe({
-      error: error => {
-        if (error.status === 401) {
-          window.location.assign(this.fileManager.getLoginUrl());
-        }
-      }
-    });
+    this.fileManager.checkAuthenticationStatus().subscribe();
   }
 }
