@@ -27,6 +27,9 @@ import com.example.home_security_api.dto.FileDataPageResponse;
 import com.example.home_security_api.model.FileData;
 import com.example.home_security_api.repository.FileDataRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class FileService {
 
@@ -103,7 +106,7 @@ public class FileService {
         
         fileDataRepository.saveAll(files);
 
-        System.out.println("Database updated with FileData = " + files);
+        log.info("Database updated with FileData = {}", files);
     }
 
     public void setDirectory(String date) {
@@ -130,7 +133,7 @@ public class FileService {
         try {
             Files.deleteIfExists(filePath);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to delete file {}", filePath, e);
         }
     }
 }

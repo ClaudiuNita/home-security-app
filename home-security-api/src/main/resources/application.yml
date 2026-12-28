@@ -10,10 +10,6 @@ spring:
   jpa:
     database-platform: org.hibernate.community.dialect.SQLiteDialect
     hibernate.ddl-auto: update
-
-logging:
-  level:
-    org.springframework.web: DEBUG
-    org.hibernate.SQL: debug
-    org.hibernate.orm.jdbc.bind: trace
+  main:
+    banner-mode: log
 
